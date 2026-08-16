@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete Course - CourseHub{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Delete course?</h1>
+    <p class="auth-sub">This will permanently delete <strong>{{ course.title }}</strong> and all related enrollments. This cannot be undone.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="filter-actions" style="justify-content:center;">
+        <button type="submit" class="btn btn-danger">Yes, delete course</button>
+        <a href="{% url 'instructor:instructor_dashboard' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

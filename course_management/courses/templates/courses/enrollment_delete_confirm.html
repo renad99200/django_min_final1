@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Cancel Enrollment - CourseHub{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Cancel enrollment?</h1>
+    <p class="auth-sub">Are you sure you want to cancel your enrollment in <strong>{{ enrollment.course.title }}</strong>?</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="filter-actions" style="justify-content:center;">
+        <button type="submit" class="btn btn-danger">Yes, cancel enrollment</button>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-ghost">Keep enrollment</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

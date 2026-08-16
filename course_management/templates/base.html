@@ -1,0 +1,98 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CourseHub{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+DE+Grund&family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-header">
+  <nav class="navbar" aria-label="Main navigation">
+    <a href="{% url 'home' %}" class="brand">
+      <span class="brand-mark">C</span>
+      <span class="brand-text">Course<em>Hub</em></span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Toggle navigation menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav-menu" id="navMenu">
+      <div class="nav-links">
+        <a href="{% url 'courses:course_list' %}" class="nav-link {% if request.resolver_match.view_name == 'courses:course_list' %}active{% endif %}">Courses</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link nav-dropdown-toggle">Categories</button>
+          <div class="nav-dropdown-menu">
+            {% for cat in nav_categories %}
+              <a href="{% url 'courses:course_list' %}?category={{ cat.id }}">{{ cat.name }}</a>
+            {% empty %}
+              <span class="nav-dropdown-empty">No categories yet</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% if user.is_authenticated and user.instructor_profile %}
+          <a href="{% url 'instructor:instructor_dashboard' %}" class="nav-link {% if 'instructor' in request.resolver_match.namespace %}active{% endif %}">Instructor Dashboard</a>
+        {% endif %}
+      </div>
+
+      <div class="nav-auth">
+        {% if user.is_authenticated %}
+          <span class="nav-hello">Hello, {{ user.first_name|default:user.username }}</span>
+          {% if user.student_profile %}
+            <a href="{% url 'accounts:profile' %}" class="btn btn-ghost btn-sm">Profile</a>
+          {% endif %}
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm">Login</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>
+
+{% if messages %}
+  <div class="messages-wrap" role="status">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">
+        <span>{{ message }}</span>
+        <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<main id="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark">C</span>
+      <span class="brand-text">Course<em>Hub</em></span>
+      <p>Learn something new. Build something better.</p>
+    </div>
+    <div class="footer-links">
+      <a href="{% url 'courses:course_list' %}">Courses</a>
+      <a href="{% url 'accounts:register' %}">Join as a Student</a>
+      <a href="{% url 'admin:index' %}">Admin</a>
+    </div>
+  </div>
+  <p class="footer-copy">&copy; {% now "Y" %} CourseHub &mdash; a student-built course management platform.</p>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

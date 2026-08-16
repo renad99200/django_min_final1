@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Instructor Dashboard - CourseHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container flex-between">
+    <div>
+      <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / Instructor Dashboard</div>
+      <h1>Welcome back, {{ instructor.name }}</h1>
+      <p>Manage the courses you teach on CourseHub.</p>
+    </div>
+    <a href="{% url 'courses:course_create' %}" class="btn btn-primary">+ Add course</a>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="stat-cards">
+    <div class="stat-card"><strong>{{ course_count }}</strong><span>Courses you teach</span></div>
+    <div class="stat-card"><strong>{{ total_students }}</strong><span>Students enrolled (unique)</span></div>
+    <div class="stat-card"><strong>{{ instructor.created_at|date:"M Y" }}</strong><span>Instructor since</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Your courses</h2>
+    {% if courses %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Level</th>
+              <th>Enrolled</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for course in courses %}
+              <tr>
+                <td><a href="{% url 'courses:course_detail' course.pk %}">{{ course.title }}</a></td>
+                <td>{{ course.category.name|default:"—" }}</td>
+                <td>{{ course.get_level_display|default:"—" }}</td>
+                <td>{{ course.enrolled_total }}</td>
+                <td>{{ course.created_at|date:"M d, Y" }}</td>
+                <td class="row-actions">
+                  <a href="{% url 'courses:course_update' course.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+                  <a href="{% url 'courses:course_delete' course.pk %}" class="btn btn-outline btn-sm">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🧑‍🏫</div>
+        <h3>You haven't created any courses yet</h3>
+        <p>Create your first course.</p>
+        <a href="{% url 'courses:course_create' %}" class="btn btn-primary">Create your first course</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

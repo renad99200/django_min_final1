@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Profile - CourseHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container profile-hero">
+    <div class="avatar-circle lg">
+      {% if student.avatar %}<img src="{{ student.avatar.url }}" alt="{{ student.display_name }}">{% else %}{{ student.initials }}{% endif %}
+    </div>
+    <div>
+      <h1>{{ student.display_name }}</h1>
+      <p class="small mb-0">{{ user.email }}</p>
+      {% if is_instructor %}<span class="badge mt-lg" style="margin-top:8px;">Also an instructor</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <h2>Edit profile</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="form-row">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<ul class="field-errors">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>My enrollments</h2>
+      {% if enrollments %}
+        {% for enrollment in enrollments %}
+          <div class="enrollment-row">
+            <div class="enrollment-info">
+              <h4><a href="{% url 'courses:course_detail' enrollment.course.pk %}">{{ enrollment.course.title }}</a></h4>
+              <div class="meta">
+                {{ enrollment.course.instructor.name }} &middot; Enrolled {{ enrollment.enrolled_at|date:"M d, Y" }}
+                &middot; <span class="status-pill status-{{ enrollment.status }}">{{ enrollment.get_status_display }}</span>
+              </div>
+            </div>
+            <div class="row-actions">
+              <a href="{% url 'enrollments:edit_enrollment' enrollment.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+              <a href="{% url 'enrollments:delete_enrollment' enrollment.pk %}" class="btn btn-outline btn-sm">Cancel</a>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">📚</div>
+          <h3>You haven't enrolled in any courses yet</h3>
+          <p>Explore courses and find something interesting.</p>
+          <a href="{% url 'courses:course_list' %}" class="btn btn-primary">Explore courses</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

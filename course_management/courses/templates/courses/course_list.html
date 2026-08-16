@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Courses - CourseHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / Courses</div>
+    <h1>All Courses</h1>
+    <p>Browse, search, and filter every course on CourseHub.</p>
+  </div>
+</div>
+
+<div class="container">
+  <form method="get" class="filter-bar" role="search" aria-label="Course filters">
+    <div class="field-group" style="flex:2;">
+      <label for="q">Search by title</label>
+      <input type="text" id="q" name="q" placeholder="e.g. Python, Design, Marketing..." value="{{ query }}">
+    </div>
+    <div class="field-group">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field-group">
+      <label for="instructor">Instructor</label>
+      <select id="instructor" name="instructor">
+        <option value="">All instructors</option>
+        {% for inst in instructors %}
+          <option value="{{ inst.id }}" {% if selected_instructor == inst.id|stringformat:"s" %}selected{% endif %}>{{ inst.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="{% url 'courses:course_list' %}" class="btn btn-ghost">Reset</a>
+    </div>
+  </form>
+
+  {% if courses %}
+    <div class="grid grid-3 mt-lg">
+      {% for course in courses %}
+        <article class="course-card">
+          <div class="course-card-thumb">
+            {% if course.thumbnail %}
+              <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+            {% else %}
+              {{ course.title|slice:":1" }}
+            {% endif %}
+          </div>
+          <div class="course-card-body">
+            {% if course.category %}<span class="badge">{{ course.category.name }}</span>{% endif %}
+            <h3 class="course-card-title">{{ course.title }}</h3>
+            <div class="course-card-meta">
+              <span>{{ course.instructor.name }}</span>
+              <span>&middot;</span>
+              <span>{{ course.enrolled_total }} enrolled</span>
+            </div>
+            <p class="course-card-desc">{{ course.description|truncatewords:16 }}</p>
+            <div class="course-card-footer">
+              {% if course.level %}<span class="badge badge-muted">{{ course.get_level_display }}</span>{% else %}<span></span>{% endif %}
+              <a href="{% url 'courses:course_detail' course.pk %}" class="btn btn-outline btn-sm">View course</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state mt-lg">
+      <div class="icon">🔍</div>
+      <h3>No courses found</h3>
+      <p>Try changing your filters or search terms.</p>
+      <a href="{% url 'courses:course_list' %}" class="btn btn-outline">Clear filters</a>
+    </div>
+  {% endif %}
+</div>
+<div style="height:64px;"></div>
+{% endblock %}

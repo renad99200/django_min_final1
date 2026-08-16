@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}CourseHub - Learn something new{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">A friendlier way to learn</span>
+      <h1>Learn something new.<br><span class="accent">Build something better.</span></h1>
+      <p class="lede">CourseHub connects curious students with real instructors across programming, design, business and more. Browse, enroll, and track your progress — all in one place.</p>
+      <div class="hero-cta">
+        <a href="{% url 'courses:course_list' %}" class="btn btn-primary">Explore Courses</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-outline">Join as a Student</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <span class="hero-visual-title">Today on CourseHub</span>
+      <div class="hero-stat-row">
+        <div class="hero-stat"><strong>{{ stats.courses }}</strong><span>Courses</span></div>
+        <div class="hero-stat"><strong>{{ stats.students }}</strong><span>Students</span></div>
+        <div class="hero-stat"><strong>{{ stats.instructors }}</strong><span>Instructors</span></div>
+        <div class="hero-stat"><strong>{{ stats.enrollments }}</strong><span>Enrollments</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Fresh picks</span>
+      <h2>Popular courses right now</h2>
+      <p>A snapshot of what students are learning on CourseHub today.</p>
+    </div>
+
+    {% if featured_courses %}
+      <div class="grid grid-3">
+        {% for course in featured_courses %}
+          <article class="course-card">
+            <div class="course-card-thumb">
+              {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+              {% else %}
+                {{ course.title|slice:":1" }}
+              {% endif %}
+            </div>
+            <div class="course-card-body">
+              {% if course.category %}<span class="badge">{{ course.category.name }}</span>{% endif %}
+              <h3 class="course-card-title">{{ course.title }}</h3>
+              <div class="course-card-meta">
+                <span>{{ course.instructor.name }}</span>
+                <span>&middot;</span>
+                <span>{{ course.enrolled_total }} enrolled</span>
+              </div>
+              <p class="course-card-desc">{{ course.description|truncatewords:16 }}</p>
+              <div class="course-card-footer">
+                {% if course.level %}<span class="badge badge-muted">{{ course.get_level_display }}</span>{% else %}<span></span>{% endif %}
+                <a href="{% url 'courses:course_detail' course.pk %}" class="btn btn-outline btn-sm">View course</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🎓</div>
+        <h3>No courses yet</h3>
+        <p>Check back soon — new courses are added regularly.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" style="background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Browse by interest</span>
+      <h2>Categories</h2>
+      <p>Find courses in the subjects you care about most.</p>
+    </div>
+    {% if categories %}
+      <div class="chip-row">
+        {% for cat in categories %}
+          <a href="{% url 'courses:course_list' %}?category={{ cat.id }}" class="chip">
+            {{ cat.name }} <span class="count">{{ cat.course_total }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center small">No categories yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Meet the teachers</span>
+      <h2>Learn from real instructors</h2>
+      <p>Every course is taught by a named instructor with their own profile.</p>
+    </div>
+    {% if instructors %}
+      <div class="grid grid-4">
+        {% for instructor in instructors %}
+          <div class="instructor-card">
+            <div class="avatar-circle">
+              {% if instructor.avatar %}<img src="{{ instructor.avatar.url }}" alt="{{ instructor.name }}">{% else %}{{ instructor.initials }}{% endif %}
+            </div>
+            <h3>{{ instructor.name }}</h3>
+            {% if instructor.title %}<div class="title">{{ instructor.title }}</div>{% endif %}
+            <p class="small">{{ instructor.course_count }} course{{ instructor.course_count|pluralize }}</p>
+            <a href="{% url 'instructors:instructor_detail' instructor.pk %}" class="btn btn-ghost btn-sm">View profile</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-center small">No instructors yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="cta-band">
+    <h2>Ready to start learning?</h2>
+    <p>Create a free student account and enroll in your first course today.</p>
+    <div class="hero-cta" style="justify-content:center;">
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary">Create free account</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

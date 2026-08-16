@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ instructor.name }} - CourseHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / Instructors / {{ instructor.name }}</div>
+    <div style="display:flex; gap:20px; align-items:center;">
+      <div class="avatar-circle lg">
+        {% if instructor.avatar %}<img src="{{ instructor.avatar.url }}" alt="{{ instructor.name }}">{% else %}{{ instructor.initials }}{% endif %}
+      </div>
+      <div>
+        <h1 class="mb-0">{{ instructor.name }}</h1>
+        {% if instructor.title %}<p class="small">{{ instructor.title }}</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container section">
+  <div class="detail-grid">
+    <div>
+      <h2>About {{ instructor.name }}</h2>
+      {% if instructor.bio %}
+        <p>{{ instructor.bio|linebreaksbr }}</p>
+      {% else %}
+        <p class="small">This instructor hasn't added a bio yet.</p>
+      {% endif %}
+
+      <h2 class="mt-lg">Courses by {{ instructor.name }}</h2>
+      {% if courses %}
+        <div class="grid grid-3">
+          {% for course in courses %}
+            <article class="course-card">
+              <div class="course-card-thumb">
+                {% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">{% else %}{{ course.title|slice:":1" }}{% endif %}
+              </div>
+              <div class="course-card-body">
+                {% if course.category %}<span class="badge">{{ course.category.name }}</span>{% endif %}
+                <h3 class="course-card-title">{{ course.title }}</h3>
+                <div class="course-card-meta"><span>{{ course.enrolled_total }} enrolled</span></div>
+                <p class="course-card-desc">{{ course.description|truncatewords:14 }}</p>
+                <div class="course-card-footer">
+                  <span></span>
+                  <a href="{% url 'courses:course_detail' course.pk %}" class="btn btn-outline btn-sm">View course</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <h3>No courses yet</h3>
+          <p>This instructor hasn't published any courses yet.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="panel">
+      <h2>At a glance</h2>
+      <ul class="meta-list">
+        <li><span>Courses</span><span>{{ instructor.course_count }}</span></li>
+        <li><span>Students taught</span><span>{{ instructor.student_count }}</span></li>
+        <li><span>Joined</span><span>{{ instructor.created_at|date:"M Y" }}</span></li>
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}

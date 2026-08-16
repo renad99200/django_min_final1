@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit Enrollment - CourseHub{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Update enrollment</h1>
+    <p class="auth-sub">{{ enrollment.course.title }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for value, label in enrollment.STATUS_CHOICES %}
+            <option value="{{ value }}" {% if enrollment.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'accounts:profile' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

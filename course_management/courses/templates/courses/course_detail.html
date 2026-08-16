@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - CourseHub{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb"><a href="{% url 'home' %}">Home</a> / <a href="{% url 'courses:course_list' %}">Courses</a> / {{ course.title }}</div>
+    <h1>{{ course.title }}</h1>
+    {% if course.category %}<span class="badge">{{ course.category.name }}</span>{% endif %}
+  </div>
+</div>
+
+<div class="container section" style="padding-top:32px;">
+  <div class="detail-grid">
+    <div>
+      <div class="detail-hero-thumb">
+        {% if course.thumbnail %}
+          <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+        {% else %}
+          {{ course.title|slice:":1" }}
+        {% endif %}
+      </div>
+      <h2>About this course</h2>
+      <p>{{ course.description|linebreaksbr }}</p>
+
+      <h2>Your instructor</h2>
+      <div class="instructor-card" style="text-align:left; display:flex; gap:16px; align-items:center;">
+        <div class="avatar-circle">
+          {% if course.instructor.avatar %}<img src="{{ course.instructor.avatar.url }}" alt="{{ course.instructor.name }}">{% else %}{{ course.instructor.initials }}{% endif %}
+        </div>
+        <div>
+          <h3 class="mb-0">{{ course.instructor.name }}</h3>
+          {% if course.instructor.title %}<div class="title">{{ course.instructor.title }}</div>{% endif %}
+          <a href="{% url 'instructors:instructor_detail' course.instructor.pk %}" class="small">View full profile &rarr;</a>
+        </div>
+      </div>
+      {% if course.instructor.bio %}<p class="small mt-lg">{{ course.instructor.bio|truncatewords:40 }}</p>{% endif %}
+
+      <h2 class="mt-lg">Enrolled students ({{ course.enrolled_count }})</h2>
+      {% if enrolled_students %}
+        <ul class="student-list">
+          {% for student in enrolled_students %}
+            <li>
+              <span class="avatar-circle" style="width:32px;height:32px;font-size:.75rem;">{{ student.initials }}</span>
+              {{ student.display_name }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small">No one has enrolled in this course yet &mdash; be the first!</p>
+      {% endif %}
+    </div>
+
+    <aside class="panel">
+      <h2>Course details</h2>
+      <ul class="meta-list">
+        <li><span>Instructor</span><span>{{ course.instructor.name }}</span></li>
+        <li><span>Category</span><span>{{ course.category.name|default:"Uncategorized" }}</span></li>
+        <li><span>Level</span><span>{{ course.get_level_display|default:"Not specified" }}</span></li>
+        <li><span>Duration</span><span>{% if course.duration_hours %}{{ course.duration_hours }} hours{% else %}Self-paced{% endif %}</span></li>
+        <li><span>Enrolled</span><span>{{ course.enrolled_count }} student{{ course.enrolled_count|pluralize }}</span></li>
+        <li><span>Added</span><span>{{ course.created_at|date:"M d, Y" }}</span></li>
+      </ul>
+
+      <div class="mt-lg">
+        {% if user.is_authenticated %}
+          {% if is_student %}
+            {% if is_enrolled %}
+              <button class="btn btn-block" disabled>Already enrolled ✓</button>
+              <a href="{% url 'accounts:profile' %}" class="btn btn-ghost btn-block mt-lg">Manage in profile</a>
+            {% else %}
+              <form method="post" action="{% url 'courses:enroll' course.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-block">Enroll in this course</button>
+              </form>
+            {% endif %}
+          {% else %}
+            <p class="small">Only student accounts can enroll in courses.</p>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={% url 'courses:course_detail' course.pk %}" class="btn btn-primary btn-block">Log in to enroll</a>
+          <p class="small text-center mt-lg">New here? <a href="{% url 'accounts:register' %}">Create a free account</a></p>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
